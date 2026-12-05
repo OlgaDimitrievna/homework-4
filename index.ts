@@ -8,6 +8,22 @@ interface Order {
   urgent: boolean;
 }
 
+function validateOrder(order: Order): string | null {
+  if (order.productName.trim() === "") {
+    return "название не должно быть пустым";
+  }
+
+  if (!Number.isFinite(order.unitPrice) || order.unitPrice < 0) {
+    return "цена должна быть неотрицательным конечным числом";
+  }
+
+  if (!Number.isInteger(order.quantity) || order.quantity <= 0) {
+    return "количество должно быть целым числом больше 0";
+  }
+
+  return null;
+}
+
 function calculateOrder(order: Order) {
   const subtotal = order.unitPrice * order.quantity;
   const deliveryCost = order.deliveryMethod === "courier" ? 300 : 0;
@@ -23,6 +39,13 @@ function calculateOrder(order: Order) {
 }
 
 function printOrder(order: Order): void {
+  const error = validateOrder(order);
+
+  if (error !== null) {
+    console.log(`Ошибка заказа «${order.productName}»: ${error}`);
+    return;
+  }
+
   const { subtotal, deliveryCost, urgencyFee, total } = calculateOrder(order);
 
   console.log(
@@ -45,4 +68,22 @@ const orders: Order[] = [
     deliveryMethod: "courier",
     urgent: true,
   },
+  {
+    productName: "Значок",
+    unitPrice: 150,
+    quantity: 0,
+    deliveryMethod: "pickup",
+    urgent: false,
+  },
+  {
+    productName: "Плакат",
+    unitPrice: -100,
+    quantity: 1,
+    deliveryMethod: "courier",
+    urgent: false,
+  },
 ];
+
+for (const order of orders) {
+  printOrder(order);
+}
